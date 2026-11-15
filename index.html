@@ -345,7 +345,7 @@
 <!-- Lightbox -->
 <div id="lightbox">
   <div id="lb-actions">
-    <button id="lb-download" title="Download as JPEG">⬇ Download</button>
+    <button id="lb-download" title="Open the original image in a new tab">↗ Open &amp; Save</button>
   </div>
   <button id="lb-close">&#x2715;</button>
   <div id="lb-img-wrap">
@@ -662,7 +662,7 @@ function showLb() {
   const cam = img.camera_name ? '📷 ' + img.camera_name : '';
   lbInfo.textContent = [dim, kb, cam].filter(Boolean).join('  ·  ');
 
-  lbDownload.textContent = img.url.endsWith('.webp') ? '⬇ Download as JPEG' : '⬇ Download';
+  lbDownload.textContent = '↗ Open & Save';
   lbDownload.disabled = false;
   lbDownload.onclick = () => downloadImage(img);
 }
@@ -682,59 +682,19 @@ function preloadAdjacent() {
   }
 }
 
-// ── Download with WebP → JPEG conversion ─────────────────────────────────────
-async function downloadImage(img) {
-  lbDownload.disabled = true;
-  lbDownload.textContent = '⏳ Converting…';
-
-  try {
-    const response = await fetch(img.url);
-    const blob     = await response.blob();
-
-    const isWebP = blob.type === 'image/webp' || img.url.toLowerCase().endsWith('.webp');
-
-    if (isWebP) {
-      // Convert WebP → JPEG client-side using canvas
-      const bitmap = await createImageBitmap(blob);
-      const canvas = document.createElement('canvas');
-      canvas.width  = bitmap.width;
-      canvas.height = bitmap.height;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(bitmap, 0, 0);
-
-      canvas.toBlob(jpegBlob => {
-        const url = URL.createObjectURL(jpegBlob);
-        const a   = document.createElement('a');
-        a.href     = url;
-        a.download = `photo_${img.id}.jpg`;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 5000);
-        lbDownload.textContent = '✓ Downloaded';
-        setTimeout(() => {
-          lbDownload.textContent = '⬇ Download as JPEG';
-          lbDownload.disabled = false;
-        }, 2000);
-      }, 'image/jpeg', 0.92);
-
-    } else {
-      // Direct download
-      const url = URL.createObjectURL(blob);
-      const a   = document.createElement('a');
-      const ext = img.url.split('.').pop() || 'jpg';
-      a.href     = url;
-      a.download = `photo_${img.id}.${ext}`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 5000);
-      lbDownload.textContent = '✓ Downloaded';
-      setTimeout(() => {
-        lbDownload.textContent = '⬇ Download';
-        lbDownload.disabled = false;
-      }, 2000);
-    }
-  } catch (e) {
-    lbDownload.textContent = '✗ Failed';
-    lbDownload.disabled = false;
-  }
+// ── Open original for saving ─────────────────────────────────────────────────
+// The gallery is hosted on GitHub Pages while photos are hosted on the NAS.
+// Browsers allow an <img> to display cross-origin, but prohibit fetch/canvas
+// access without the NAS sending CORS headers. A normal navigation is reliable
+// and does not require CORS; the visitor can save the original in that tab.
+function downloadImage(img) {
+  const link = document.createElement('a');
+  link.href = img.url;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
 }
 
 // ── Lightbox Controls ─────────────────────────────────────────────────────────
