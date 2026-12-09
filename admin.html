@@ -1055,7 +1055,7 @@ async function loadAgentQueue() {
 // ── Camera filter for photo grid ──────────────────────────────────────────────
 async function loadCameraFilter() {
   try {
-    const res  = await fetch(`${API}?action=get_cameras`);
+    const res  = await fetch(`${API}?action=get_cameras&pass=${encodeURIComponent(password)}`);
     const data = await res.json();
     const sel  = document.getElementById('cam-filter');
     const selected = activeCamera || sel.value;
@@ -1468,7 +1468,7 @@ async function loadPhotos() {
 
   while (loaded < total) {
     try {
-      const res  = await fetch(`${API}?action=images&page=${page}&limit=40${cameraParam}`);
+      const res  = await fetch(`${API}?action=images&page=${page}&limit=40${cameraParam}&pass=${encodeURIComponent(password)}`);
       const data = await res.json();
       total = data.total;
       data.images.forEach(img => {

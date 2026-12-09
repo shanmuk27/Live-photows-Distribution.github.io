@@ -687,7 +687,7 @@ function preloadAdjacent() {
 // attachment, so it works cross-origin without exposing the browser to CORS.
 function downloadImage(img) {
   const link = document.createElement('a');
-  link.href = `${API}?action=download_image&id=${encodeURIComponent(img.id)}`;
+  link.href = `${API}?action=download_image&id=${encodeURIComponent(img.id)}&event=${encodeURIComponent(eventSlug)}`;
   link.download = '';
   document.body.appendChild(link);
   link.click();
