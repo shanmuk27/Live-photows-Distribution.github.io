@@ -747,17 +747,24 @@ function esc(s) {
 }
 
 // ── Init ──────────────────────────────────────────────────────────────────────
-loadImages();
-loadCameraTabs();
-sendViewerPing();
+if (eventSlug) {
+  loadImages();
+  loadCameraTabs();
+  sendViewerPing();
+  setInterval(poll, 5000);           // poll new images every 5s
+  setInterval(sendViewerPing, 30000); // ping viewer presence every 30s
+} else {
+  document.getElementById('camera-tabs').style.display = 'none';
+  const empty = document.getElementById('empty');
+  empty.querySelector('p').textContent = 'Open your event link or scan its QR code to view photos.';
+  empty.style.display = 'block';
+}
 
 // Add badge to All tab
 const allTab = document.getElementById('tab-all');
 allTab.innerHTML += '<span class="cam-count-badge">…</span>';
 allTab.addEventListener('click', () => switchCamera('', allTab));
 
-setInterval(poll, 5000);           // poll new images every 5s
-setInterval(sendViewerPing, 30000); // ping viewer presence every 30s
 </script>
 </body>
 </html>
