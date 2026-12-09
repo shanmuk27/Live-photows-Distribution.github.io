@@ -817,9 +817,9 @@ Wireless LAN adapter Wi-Fi:
             <label>Event Name</label>
             <input type="text" id="eventName" placeholder="e.g. Madhusudhana Rao Weds Pavani"/>
           </div>
-          <div class="field-group" style="max-width:220px;display:none">
+          <div class="field-group" style="max-width:220px">
             <label>Studio Name</label>
-            <input type="text" id="studioName" value="Supriya Digitals"/>
+            <input type="text" id="studioName" value="Supriya Digitals" autocomplete="organization"/>
           </div>
           <div style="display:flex;align-items:flex-end">
             <button class="btn-create-event" id="btn-create-event">✨ Create Event</button>
@@ -968,6 +968,9 @@ window.addEventListener('DOMContentLoaded', async () => {
   }
   document.getElementById('pass-input').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
   document.getElementById('eventName').addEventListener('keydown', e => { if (e.key === 'Enter') submitNewEvent(); });
+  document.getElementById('studioName').addEventListener('focus', e => {
+    if (e.target.value === 'Supriya Digitals') e.target.select();
+  });
   document.getElementById('btn-create-event').addEventListener('click', submitNewEvent);
 
   const zone  = document.getElementById('drop-zone');
